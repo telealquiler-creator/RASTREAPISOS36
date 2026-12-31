@@ -624,6 +624,7 @@ type PlaceHistoryModalTab = 'history' | 'map' | 'activities';
 interface PlaceHistoryModalProps {
   history: UnifiedPlaceHistory | null;
   zoneContext?: PlaceHistoryZoneContext;
+  initialTab?: PlaceHistoryModalTab;
   onClose: () => void;
   onExploreAll?: () => void;
 }
@@ -631,10 +632,11 @@ interface PlaceHistoryModalProps {
 export function PlaceHistoryModal({
   history,
   zoneContext,
+  initialTab = 'history',
   onClose,
   onExploreAll,
 }: PlaceHistoryModalProps) {
-  const [activeTab, setActiveTab] = useState<PlaceHistoryModalTab>('history');
+  const [activeTab, setActiveTab] = useState<PlaceHistoryModalTab>(initialTab);
   const [quickSummary, setQuickSummary] = useState<{
     loading: boolean;
     error: boolean;
@@ -643,9 +645,9 @@ export function PlaceHistoryModal({
 
   useEffect(() => {
     if (history) {
-      setActiveTab('history');
+      setActiveTab(initialTab);
     }
-  }, [history]);
+  }, [history, initialTab]);
 
   useEffect(() => {
     if (!history || !zoneContext) {

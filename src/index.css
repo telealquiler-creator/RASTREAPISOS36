@@ -210,7 +210,297 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .rp-lupa-float,
-  .rp-lupa-bubble-in {
+  .rp-lupa-bubble-in,
+  .rp-hero-anim,
+  .rp-hero-progress {
     animation: none !important;
+    transition: none !important;
   }
 }
+
+/* Six distinct editorial transitions for homepage hero titles & subtitles */
+@keyframes rp-hero-t-curtain-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(28px) scale(1.04);
+    clip-path: inset(100% 0 0 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes rp-hero-s-glide-right {
+  0% {
+    opacity: 0;
+    transform: translateX(-28px);
+    filter: blur(5px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes rp-hero-t-horizon-left {
+  0% {
+    opacity: 0;
+    transform: translateX(52px) skewX(-6deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) skewX(0);
+  }
+}
+
+@keyframes rp-hero-s-tracking-settle {
+  0% {
+    opacity: 0;
+    transform: translateY(16px);
+    letter-spacing: 0.06em;
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    letter-spacing: 0;
+  }
+}
+
+@keyframes rp-hero-t-cinema-zoom {
+  0% {
+    opacity: 0;
+    transform: scale(0.84);
+    filter: blur(12px);
+  }
+  65% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes rp-hero-s-drop-curtain {
+  0% {
+    opacity: 0;
+    transform: translateY(-18px);
+    clip-path: inset(0 0 100% 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes rp-hero-t-flip-3d {
+  0% {
+    opacity: 0;
+    transform: perspective(900px) rotateX(68deg) translateY(20px);
+    transform-origin: 50% 100%;
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(900px) rotateX(0deg) translateY(0);
+    transform-origin: 50% 100%;
+  }
+}
+
+@keyframes rp-hero-s-slide-left {
+  0% {
+    opacity: 0;
+    transform: translateX(34px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes rp-hero-t-iris-split {
+  0% {
+    opacity: 0;
+    clip-path: inset(0 48% 0 48%);
+    letter-spacing: 0.1em;
+    transform: scale(0.96);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    clip-path: inset(0 0% 0 0%);
+    letter-spacing: -0.025em;
+    transform: scale(1);
+  }
+}
+
+@keyframes rp-hero-s-spring-up {
+  0% {
+    opacity: 0;
+    transform: translateY(22px) scale(0.93);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(-3px) scale(1.015);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes rp-hero-t-swing-tilt {
+  0% {
+    opacity: 0;
+    transform: translateX(-44px) rotate(-2.8deg);
+    transform-origin: 20% 80%;
+  }
+  70% {
+    opacity: 1;
+    transform: translateX(4px) rotate(0.6deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) rotate(0deg);
+  }
+}
+
+@keyframes rp-hero-s-focus-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(20px);
+    filter: blur(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes rp-hero-exit-up {
+  to {
+    opacity: 0;
+    transform: translateY(-18px);
+    filter: blur(3px);
+  }
+}
+
+@keyframes rp-hero-exit-left {
+  to {
+    opacity: 0;
+    transform: translateX(-38px);
+  }
+}
+
+@keyframes rp-hero-exit-zoom {
+  to {
+    opacity: 0;
+    transform: scale(1.08);
+    filter: blur(8px);
+  }
+}
+
+@keyframes rp-hero-exit-flip {
+  to {
+    opacity: 0;
+    transform: perspective(900px) rotateX(-55deg) translateY(-10px);
+    transform-origin: 50% 0%;
+  }
+}
+
+@keyframes rp-hero-exit-iris {
+  to {
+    opacity: 0;
+    clip-path: inset(0 45% 0 45%);
+  }
+}
+
+@keyframes rp-hero-exit-right {
+  to {
+    opacity: 0;
+    transform: translateX(40px) rotate(1.5deg);
+  }
+}
+
+@keyframes rp-hero-progress-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.rp-hero-t-curtain {
+  animation: rp-hero-t-curtain-rise 720ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.rp-hero-s-glide-right {
+  animation: rp-hero-s-glide-right 640ms cubic-bezier(0.16, 1, 0.3, 1) 140ms both;
+}
+
+.rp-hero-t-horizon {
+  animation: rp-hero-t-horizon-left 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.rp-hero-s-tracking {
+  animation: rp-hero-s-tracking-settle 700ms cubic-bezier(0.16, 1, 0.3, 1) 160ms both;
+}
+
+.rp-hero-t-zoom {
+  animation: rp-hero-t-cinema-zoom 760ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.rp-hero-s-drop {
+  animation: rp-hero-s-drop-curtain 620ms cubic-bezier(0.16, 1, 0.3, 1) 160ms both;
+}
+
+.rp-hero-t-flip {
+  animation: rp-hero-t-flip-3d 740ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.rp-hero-s-slide-left {
+  animation: rp-hero-s-slide-left 620ms cubic-bezier(0.22, 1, 0.36, 1) 170ms both;
+}
+
+.rp-hero-t-iris {
+  animation: rp-hero-t-iris-split 780ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.rp-hero-s-spring {
+  animation: rp-hero-s-spring-up 680ms cubic-bezier(0.34, 1.35, 0.64, 1) 180ms both;
+}
+
+.rp-hero-t-swing {
+  animation: rp-hero-t-swing-tilt 740ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.rp-hero-s-focus-rise {
+  animation: rp-hero-s-focus-rise 680ms cubic-bezier(0.16, 1, 0.3, 1) 190ms both;
+}
+
+.rp-hero-exit-up {
+  animation: rp-hero-exit-up 250ms ease-in forwards;
+}
+.rp-hero-exit-left {
+  animation: rp-hero-exit-left 250ms ease-in forwards;
+}
+.rp-hero-exit-zoom {
+  animation: rp-hero-exit-zoom 250ms ease-in forwards;
+}
+.rp-hero-exit-flip {
+  animation: rp-hero-exit-flip 250ms ease-in forwards;
+}
+.rp-hero-exit-iris {
+  animation: rp-hero-exit-iris 250ms ease-in forwards;
+}
+.rp-hero-exit-right {
+  animation: rp-hero-exit-right 250ms ease-in forwards;
+}
+
+.rp-hero-progress {
+  transform-origin: left center;
+  animation: rp-hero-progress-fill 4600ms linear forwards;
+}
+

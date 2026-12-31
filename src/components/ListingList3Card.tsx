@@ -12,6 +12,7 @@ import {
   Heart,
   ImageOff,
   Images,
+  Landmark,
   Lock,
   MapPin,
   Maximize2,
@@ -26,6 +27,9 @@ import {
   isSaleListing,
   normalizeSafeListingUrl,
 } from '../lib/listingFilters';
+import { resolveListingCoords } from '../lib/listingMap';
+import { resolveListingPlaceHistory } from '../lib/placeHistory';
+import { PlaceHistoryModal } from './PlaceHistoryView';
 
 interface ListingList3CardProps {
   listing: PropertyListing;
@@ -70,6 +74,7 @@ export function ListingList3Card({
   nearbyDistanceKm = null,
 }: ListingList3CardProps) {
   const [expanded, setExpanded] = useState(false);
+  const [placeHistoryTab, setPlaceHistoryTab] = useState<'history' | 'map' | null>(null);
   const sale = isSaleListing(listing);
   const pricePerSqm =
     listing.areaSqm > 0 ? Math.round(listing.price / listing.areaSqm) : null;
@@ -330,12 +335,30 @@ export function ListingList3Card({
               )}
               <span>{canViewContact ? 'Ver número' : 'Contactar'}</span>
             </button>
+            <button
+              type="button"
+              data-testid="listing-history-btn"
+              onClick={() => setPlaceHistoryTab('history')}
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#bfdbfe] bg-[#eff6ff] px-3 text-xs font-bold text-[#1e40af] transition-colors hover:border-[#93c5fd] hover:bg-[#dbeafe]"
+            >
+              <Landmark className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>¿Cómo es la zona?</span>
+            </button>
+            <button
+              type="button"
+              data-testid="listing-nearby-btn"
+              onClick={() => setPlaceHistoryTab('map')}
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#bfdbfe] bg-[#eff6ff] px-3 text-xs font-bold text-[#1e40af] transition-colors hover:border-[#93c5fd] hover:bg-[#dbeafe]"
+            >
+              <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Ver qué hay cerca</span>
+            </button>
             {onOpenFullSheet && (
               <button
                 type="button"
                 data-testid="open-our-sheet-btn"
                 onClick={() => onOpenFullSheet(listing)}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#06143d] px-3 text-xs font-extrabold text-white transition-colors hover:bg-[#0f2a6b]"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#cbd5e1] bg-[#f8fafc] px-3 text-xs font-bold text-[#334155] transition-colors hover:border-[#94a3b8] hover:bg-[#eef2f6] hover:text-[#0f2342]"
               >
                 <FileText className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Ver nuestra ficha del anuncio</span>
@@ -394,6 +417,36 @@ export function ListingList3Card({
           </div>
         </div>
       </div>
+
+      <PlaceHistoryModal
+        history={
+          placeHistoryTab
+            ? resolveListingPlaceHistory({
+                province: listing.province,
+                city: listing.city,
+                neighborhood: listing.neighborhood,
+              })
+            : null
+        }
+        zoneContext={
+          placeHistoryTab
+            ? (() => {
+                const coords = resolveListingCoords(listing);
+                return {
+                  street: listing.street,
+                  neighborhood: listing.neighborhood,
+                  city: listing.city,
+                  province: listing.province,
+                  lat: coords.lat,
+                  lng: coords.lng,
+                  isSale: sale,
+                };
+              })()
+            : undefined
+        }
+        initialTab={placeHistoryTab || 'history'}
+        onClose={() => setPlaceHistoryTab(null)}
+      />
     </article>
   );
 }

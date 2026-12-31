@@ -358,6 +358,11 @@ export function ListingCard({
   const [showAllPlans, setShowAllPlans] = useState(false);
   const [activeGuideId, setActiveGuideId] = useState<RentalGuideId | null>(null);
   const [showPlaceHistoryModal, setShowPlaceHistoryModal] = useState(false);
+  const [placeHistoryInitialTab, setPlaceHistoryInitialTab] = useState<'history' | 'map'>('history');
+  const openPlaceHistory = (tab: 'history' | 'map') => {
+    setPlaceHistoryInitialTab(tab);
+    setShowPlaceHistoryModal(true);
+  };
   const [showPhotoDisclaimer, setShowPhotoDisclaimer] = useState(false);
   const [rowGuidesOpen, setRowGuidesOpen] = useState(false);
   const [rowMessagesOpen, setRowMessagesOpen] = useState(false);
@@ -1327,6 +1332,33 @@ export function ListingCard({
               data-tour="listing-secondary-actions"
               className="flex flex-wrap items-center gap-1"
             >
+              <button
+                type="button"
+                data-tour="listing-zone-btn"
+                data-testid="listing-history-btn"
+                onClick={() => openPlaceHistory('history')}
+                className={`inline-flex h-7 items-center gap-1 rounded border px-1.5 text-[9.5px] font-bold tracking-tight whitespace-nowrap transition-colors ${
+                  isManagedDark
+                    ? 'border-[#93c5fd]/45 bg-[#1e3a8a]/35 text-[#dbeafe] hover:bg-[#1e3a8a]/55'
+                    : 'border-[#bfdbfe] bg-[#eff6ff] text-[#1e40af] hover:bg-[#dbeafe]'
+                }`}
+              >
+                <Landmark className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
+                <span>¿Cómo es la zona?</span>
+              </button>
+              <button
+                type="button"
+                data-testid="listing-nearby-btn"
+                onClick={() => openPlaceHistory('map')}
+                className={`inline-flex h-7 items-center gap-1 rounded border px-1.5 text-[9.5px] font-bold tracking-tight whitespace-nowrap transition-colors ${
+                  isManagedDark
+                    ? 'border-[#93c5fd]/45 bg-[#1e3a8a]/35 text-[#dbeafe] hover:bg-[#1e3a8a]/55'
+                    : 'border-[#bfdbfe] bg-[#eff6ff] text-[#1e40af] hover:bg-[#dbeafe]'
+                }`}
+              >
+                <MapPin className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
+                <span>Ver qué hay cerca</span>
+              </button>
               {onOpenDescription && (
                 <button
                   type="button"
@@ -1335,8 +1367,8 @@ export function ListingCard({
                   onClick={() => onOpenDescription(listing)}
                   className={`inline-flex h-7 items-center gap-1 rounded border px-1.5 text-[9.5px] font-bold tracking-tight whitespace-nowrap transition-colors ${
                     isManagedDark
-                      ? 'border-white/35 bg-white/15 text-white hover:bg-white/25'
-                      : 'border-[#06143d] bg-[#06143d] text-white hover:bg-[#0f2a6b]'
+                      ? 'border-white/25 bg-white/10 text-white/90 hover:bg-white/20'
+                      : 'border-[#cbd5e1] bg-[#f8fafc] text-[#334155] hover:border-[#94a3b8] hover:bg-[#eef2f6] hover:text-[#0f2342]'
                   }`}
                 >
                   <FileText className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
@@ -1398,20 +1430,6 @@ export function ListingCard({
                   </span>
                 </button>
               )}
-              <button
-                type="button"
-                data-tour="listing-zone-btn"
-                data-testid="listing-history-btn"
-                onClick={() => setShowPlaceHistoryModal(true)}
-                className={`inline-flex h-7 items-center gap-1 rounded border px-1.5 text-[9.5px] font-bold tracking-tight whitespace-nowrap transition-colors ${
-                  isManagedDark
-                    ? 'border-[#93c5fd]/45 bg-[#1e3a8a]/35 text-[#dbeafe] hover:bg-[#1e3a8a]/55'
-                    : 'border-[#bfdbfe] bg-[#eff6ff] text-[#1e40af] hover:bg-[#dbeafe]'
-                }`}
-              >
-                <Landmark className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
-                <span>¿Cómo es la zona?</span>
-              </button>
               {onVerifyListing && (
                 <button
                   type="button"
@@ -2154,28 +2172,45 @@ export function ListingCard({
               </strong>
             </p>
             {(() => {
-              const baseActionCount =
-                (onOpenDescription ? 1 : 0) +
-                (safeListingUrl ? 1 : 0) +
-                (onScheduleVisit ? 1 : 0) +
-                1; // ¿Cómo es la zona?
-              const topActionGridClass =
-                baseActionCount === 4
-                  ? 'grid grid-cols-2 @[640px]:flex @[640px]:flex-nowrap'
-                  : baseActionCount === 3
-                  ? 'grid grid-cols-1 @[420px]:grid-cols-3'
-                  : baseActionCount === 2
-                  ? 'grid grid-cols-2'
-                  : 'grid grid-cols-1';
               const sharedBtnBase =
-                'inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg border px-3 text-[11.5px] font-bold whitespace-nowrap transition-colors @[640px]:w-auto @[640px]:flex-auto @[460px]:text-xs';
+                'inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg border px-3 text-[11.5px] font-bold whitespace-nowrap transition-colors @[460px]:text-xs';
 
               return (
                 <div
                   data-tour="listing-secondary-actions"
                   className="flex w-full flex-col gap-2 pt-2"
                 >
-                  <div className={`w-full gap-2 ${topActionGridClass}`}>
+                  <div className="grid w-full grid-cols-1 gap-2 @[420px]:grid-cols-2">
+                    <button
+                      type="button"
+                      data-tour="listing-zone-btn"
+                      data-testid="listing-history-btn"
+                      onClick={() => openPlaceHistory('history')}
+                      className={`${sharedBtnBase} ${
+                        isManagedDark
+                          ? 'border-[#93c5fd]/45 bg-[#1e3a8a]/35 text-[#dbeafe] hover:bg-[#1e3a8a]/55'
+                          : 'border-[#bfdbfe] bg-[#eff6ff] text-[#1e40af] hover:border-[#60a5fa] hover:bg-[#dbeafe]'
+                      }`}
+                    >
+                      <Landmark className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>¿Cómo es la zona?</span>
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="listing-nearby-btn"
+                      onClick={() => openPlaceHistory('map')}
+                      className={`${sharedBtnBase} ${
+                        isManagedDark
+                          ? 'border-[#93c5fd]/45 bg-[#1e3a8a]/35 text-[#dbeafe] hover:bg-[#1e3a8a]/55'
+                          : 'border-[#bfdbfe] bg-[#eff6ff] text-[#1e40af] hover:border-[#60a5fa] hover:bg-[#dbeafe]'
+                      }`}
+                    >
+                      <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>Ver qué hay cerca</span>
+                    </button>
+                  </div>
+
+                  <div className="flex w-full flex-wrap gap-2">
                     {onOpenDescription && (
                       <button
                         type="button"
@@ -2184,10 +2219,10 @@ export function ListingCard({
                         title="Ver nuestra ficha del anuncio"
                         aria-label="Ver nuestra ficha del anuncio"
                         onClick={() => onOpenDescription(listing)}
-                        className={`${sharedBtnBase} ${
+                        className={`${sharedBtnBase} @[420px]:flex-1 ${
                           isManagedDark
-                            ? 'border-white/35 bg-white/15 text-white hover:bg-white/25'
-                            : 'border-[#06143d] bg-[#06143d] text-white hover:bg-[#0f2a6b]'
+                            ? 'border-white/25 bg-white/10 text-white/90 hover:bg-white/20'
+                            : 'border-[#cbd5e1] bg-[#f8fafc] text-[#334155] hover:border-[#94a3b8] hover:bg-[#eef2f6] hover:text-[#0f2342]'
                         }`}
                       >
                         <FileText className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -2201,7 +2236,7 @@ export function ListingCard({
                           target="_blank"
                           rel="noopener noreferrer"
                           data-testid="open-original-ad-btn"
-                          className={`${sharedBtnBase} ${
+                          className={`${sharedBtnBase} @[420px]:flex-1 ${
                             isManagedDark
                               ? 'border-sky-300/40 bg-sky-500/20 text-sky-100 hover:bg-sky-500/30'
                               : 'border-[#0073b7]/35 bg-[#eff6ff] text-[#0073b7] hover:bg-[#dbeafe]'
@@ -2216,7 +2251,7 @@ export function ListingCard({
                           data-testid="open-original-ad-btn"
                           title="Disponible en Premium o desbloqueando este anuncio"
                           onClick={() => (onOpenPhotos || onOpenContact)(listing)}
-                          className={`${sharedBtnBase} ${
+                          className={`${sharedBtnBase} @[420px]:flex-1 ${
                             isManagedDark
                               ? 'border-amber-300/40 bg-amber-500/20 text-amber-100 hover:bg-amber-500/30'
                               : 'border-[#fde68a] bg-[#fffbeb] text-[#92400e] hover:bg-[#fef3c7]'
@@ -2231,7 +2266,7 @@ export function ListingCard({
                         type="button"
                         data-tour="listing-schedule-btn"
                         onClick={() => onScheduleVisit(listing)}
-                        className={`${sharedBtnBase} ${
+                        className={`${sharedBtnBase} @[420px]:flex-1 ${
                           scheduledVisit && scheduledVisit.status !== 'cancelada'
                             ? isManagedDark
                               ? 'border-[#34d399]/60 bg-[#0b7a4b]/35 text-[#a7f3d0] hover:bg-[#0b7a4b]/50'
@@ -2249,20 +2284,6 @@ export function ListingCard({
                         </span>
                       </button>
                     )}
-                    <button
-                      type="button"
-                      data-tour="listing-zone-btn"
-                      data-testid="listing-history-btn"
-                      onClick={() => setShowPlaceHistoryModal(true)}
-                      className={`${sharedBtnBase} ${
-                        isManagedDark
-                          ? 'border-[#93c5fd]/45 bg-[#1e3a8a]/35 text-[#dbeafe] hover:bg-[#1e3a8a]/55'
-                          : 'border-[#bfdbfe] bg-[#eff6ff] text-[#1e40af] hover:border-[#60a5fa] hover:bg-[#dbeafe]'
-                      }`}
-                    >
-                      <Landmark className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      <span>¿Cómo es la zona?</span>
-                    </button>
                   </div>
                   {onVerifyListing &&
                     (safeListingUrl && !isPortalHidden ? (
@@ -3597,6 +3618,7 @@ export function ListingCard({
               })()
             : undefined
         }
+        initialTab={placeHistoryInitialTab}
         onClose={() => setShowPlaceHistoryModal(false)}
       />
     </article>

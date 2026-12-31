@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import {
   ArrowLeft,
   BookOpen,
+  Briefcase,
   Building2,
   Check,
   Copy,
@@ -20,6 +21,7 @@ import {
   UserCheck,
   Users,
 } from 'lucide-react';
+import { AgencyCrmWorkspace } from './AgencyCrmWorkspace';
 import {
   AGENCY_COLOR_PRESETS,
   type AgencyBlogPost,
@@ -44,6 +46,7 @@ import {
 } from '../lib/agencyMicrosite';
 
 type PanelTab =
+  | 'crm'
   | 'design'
   | 'properties'
   | 'clients'
@@ -72,7 +75,7 @@ export function AgencyMicrositePanel({
   onBack,
 }: AgencyMicrositePanelProps) {
   const [selectedId, setSelectedId] = useState<string>(agencies[0]?.id || 'agency-inversimedia');
-  const [activeTab, setActiveTab] = useState<PanelTab>('design');
+  const [activeTab, setActiveTab] = useState<PanelTab>('crm');
   const [toast, setToast] = useState<string | null>(null);
   const [copiedUrl, setCopiedUrl] = useState(false);
 
@@ -352,6 +355,12 @@ export function AgencyMicrositePanel({
   };
 
   const tabs: Array<{ id: PanelTab; label: string; icon: typeof Palette; badge?: number }> = [
+    {
+      id: 'crm',
+      label: 'CRM inmobiliario',
+      icon: Briefcase,
+      badge: agency.properties.length + agency.buyers.length,
+    },
     { id: 'design', label: 'Diseño y colores', icon: Palette },
     { id: 'properties', label: 'Pisos', icon: Home, badge: agency.properties.length },
     { id: 'clients', label: 'Clientes', icon: Users, badge: agency.clients.length },
@@ -490,6 +499,15 @@ export function AgencyMicrositePanel({
           );
         })}
       </div>
+
+      {/* TAB: CRM INMOBILIARIO */}
+      {activeTab === 'crm' && (
+        <AgencyCrmWorkspace
+          agency={agency}
+          onUpdateAgency={onUpdateAgency}
+          onNotify={notify}
+        />
+      )}
 
       {/* TAB: DESIGN & COLORS */}
       {activeTab === 'design' && (

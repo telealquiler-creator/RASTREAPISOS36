@@ -38,36 +38,69 @@ interface HomeLandingViewProps {
   onSearchByRefOrPhone?: (value: string) => void;
 }
 
-const HERO_SLIDES: { title: string; subtitle: string }[] = [
+interface HeroSlide {
+  id: string;
+  title: string;
+  subtitle: string;
+  titleAnim: string;
+  subtitleAnim: string;
+  exitAnim: string;
+}
+
+const HERO_SLIDES: HeroSlide[] = [
   {
+    id: 'curtain-rise',
     title: 'Encuentra tu inmueble ideal',
     subtitle:
       'Para compradores, inquilinos, propietarios e inmobiliarias. Busca en lenguaje natural o por voz, dibuja tu zona en el mapa y calcula hipoteca o valoración en segundos.',
+    titleAnim: 'rp-hero-t-curtain',
+    subtitleAnim: 'rp-hero-s-glide-right',
+    exitAnim: 'rp-hero-exit-up',
   },
   {
+    id: 'horizon-left',
     title: 'Encuentra tu comprador ideal',
     subtitle:
       'Publica y conecta con personas y agencias que buscan activamente en tu zona con presupuesto real. Compara ofertas y gestiona tus visitas desde un solo panel.',
+    titleAnim: 'rp-hero-t-horizon',
+    subtitleAnim: 'rp-hero-s-tracking',
+    exitAnim: 'rp-hero-exit-left',
   },
   {
+    id: 'cinema-zoom',
     title: 'Encuentra tu inquilino ideal',
     subtitle:
       'Alquila con más seguridad y menos pérdidas de tiempo: accede a demandas reales, herramientas de solvencia y comunicación directa con particulares y profesionales.',
+    titleAnim: 'rp-hero-t-zoom',
+    subtitleAnim: 'rp-hero-s-drop',
+    exitAnim: 'rp-hero-exit-zoom',
   },
   {
+    id: 'flip-3d',
     title: 'Encuentra tu agencia ideal',
     subtitle:
       'Compara agencias locales verificadas, explora su cartera en su propio microsite y decide si gestionas tu operación por tu cuenta o con equipo profesional.',
+    titleAnim: 'rp-hero-t-flip',
+    subtitleAnim: 'rp-hero-s-slide-left',
+    exitAnim: 'rp-hero-exit-flip',
   },
   {
+    id: 'iris-split',
     title: 'Encuentra tu próxima oportunidad',
     subtitle:
       'Todo el ecosistema inmobiliario reunido: anuncios actualizados, demandas activas, valoraciones con datos reales, mapas inteligentes y trámites guiados.',
+    titleAnim: 'rp-hero-t-iris',
+    subtitleAnim: 'rp-hero-s-spring',
+    exitAnim: 'rp-hero-exit-iris',
   },
   {
+    id: 'swing-tilt',
     title: 'Conecta propietarios, clientes y agencias',
     subtitle:
       'Una plataforma abierta para quien compra, alquila, vende o gestiona inmuebles. Filtra a tu medida, guarda alertas y avanza con información clara en cada paso.',
+    titleAnim: 'rp-hero-t-swing',
+    subtitleAnim: 'rp-hero-s-focus-rise',
+    exitAnim: 'rp-hero-exit-right',
   },
 ];
 
@@ -106,7 +139,7 @@ export function HomeLandingView({
       swapTimer = window.setTimeout(() => {
         setHeroSlideIdx((prev) => (prev + 1) % HERO_SLIDES.length);
         setHeroFading(false);
-      }, 240);
+      }, 260);
     }, 4600);
     return () => {
       window.clearInterval(interval);
@@ -158,16 +191,19 @@ export function HomeLandingView({
           <div
             onMouseEnter={() => setHeroHovered(true)}
             onMouseLeave={() => setHeroHovered(false)}
-            className="mx-auto max-w-3xl"
+            className="mx-auto max-w-3xl overflow-x-clip py-1"
           >
             <div
-              className={`transition-all duration-300 ${
-                heroFading ? 'translate-y-1 opacity-0' : 'translate-y-0 opacity-100'
-              }`}
+              key={activeHeroSlide.id}
+              data-testid="home-hero-slide-stage"
+              data-transition={activeHeroSlide.id}
+              className={heroFading ? `rp-hero-anim ${activeHeroSlide.exitAnim}` : ''}
             >
               <h1
                 data-testid="home-hero-title"
-                className="mx-auto flex min-h-[2.3em] max-w-3xl items-center justify-center font-display font-extrabold tracking-tight text-white"
+                className={`rp-hero-anim mx-auto flex min-h-[2.3em] max-w-3xl items-center justify-center font-display font-extrabold tracking-tight text-white ${
+                  heroFading ? '' : activeHeroSlide.titleAnim
+                }`}
                 style={{
                   fontSize: 'clamp(1.95rem, 3.8vw, 3.2rem)',
                   lineHeight: 1.12,
@@ -178,7 +214,9 @@ export function HomeLandingView({
               </h1>
               <p
                 data-testid="home-hero-subtitle"
-                className="mx-auto mt-3 min-h-[3.2rem] max-w-2xl text-sm text-white/85 sm:text-base"
+                className={`rp-hero-anim mx-auto mt-3 min-h-[3.2rem] max-w-2xl text-sm text-white/85 sm:text-base ${
+                  heroFading ? '' : activeHeroSlide.subtitleAnim
+                }`}
               >
                 {activeHeroSlide.subtitle}
               </p>
@@ -192,7 +230,7 @@ export function HomeLandingView({
                 const active = idx === heroSlideIdx;
                 return (
                   <button
-                    key={slide.title}
+                    key={slide.id}
                     type="button"
                     role="tab"
                     aria-selected={active}
@@ -201,12 +239,21 @@ export function HomeLandingView({
                       setHeroFading(false);
                       setHeroSlideIdx(idx);
                     }}
-                    className={`h-1.5 rounded-full transition-all duration-300 ${
+                    className={`relative h-1.5 overflow-hidden rounded-full transition-all duration-300 ${
                       active
-                        ? 'w-7 bg-[#ff4d36]'
+                        ? 'w-9 bg-white/30'
                         : 'w-2 bg-white/35 hover:bg-white/65'
                     }`}
-                  />
+                  >
+                    {active && (
+                      <span
+                        key={slide.id}
+                        aria-hidden="true"
+                        className="rp-hero-progress block h-full w-full rounded-full bg-[#ff4d36]"
+                        style={{ animationPlayState: heroHovered ? 'paused' : 'running' }}
+                      />
+                    )}
+                  </button>
                 );
               })}
             </div>

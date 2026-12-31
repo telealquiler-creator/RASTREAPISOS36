@@ -57,6 +57,10 @@ import { AgencyMicrositeMortgageSection } from './AgencyMicrositeMortgageSection
 import { AgencyMicrositeReviewsSection } from './AgencyMicrositeReviewsSection';
 import { AgencyMicrositeInheritanceSection } from './AgencyMicrositeInheritanceSection';
 import { AgencyMicrositeWhistleblowerSection } from './AgencyMicrositeWhistleblowerSection';
+import { AgencyMicrositeHelpSection } from './AgencyMicrositeHelpSection';
+import { AgencyMicrositeClaimsSection } from './AgencyMicrositeClaimsSection';
+import { AgencyMicrositeOpinionsSection } from './AgencyMicrositeOpinionsSection';
+import { AgencyMicrositeOwnerIntakeSection } from './AgencyMicrositeOwnerIntakeSection';
 import { InversimediaLogo } from './InversimediaLogo';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { WhatsAppIcon } from './WhatsAppIcon';
@@ -124,10 +128,14 @@ type BuiltInPageSlug =
   | 'contacto'
   | 'blog'
   | 'valoracion'
+  | 'alta-inmueble'
   | 'hipoteca'
   | 'resenas'
   | 'herencias'
-  | 'canal-de-denuncias';
+  | 'canal-de-denuncias'
+  | 'opiniones'
+  | 'canal-de-reclamaciones'
+  | 'ayuda';
 
 interface AgencyMicrositeViewProps {
   agency: AgencyMicrositeConfig;
@@ -379,31 +387,37 @@ export function AgencyMicrositeView({
     setMobileMenuOpen(false);
   };
 
+  // Only published properties are visible on the public microsite (owner intake drafts stay private until published).
+  const publicProperties = useMemo(
+    () => agency.properties.filter((p) => p.published !== false),
+    [agency.properties]
+  );
+
   const cityOptions = useMemo(() => {
     const set = new Set<string>();
-    agency.properties.forEach((p) => {
+    publicProperties.forEach((p) => {
       if (p.city) set.add(p.city);
     });
     return ['Todas', ...Array.from(set).sort((a, b) => a.localeCompare(b, 'es'))];
-  }, [agency.properties]);
+  }, [publicProperties]);
 
   const neighborhoodOptions = useMemo(() => {
     const set = new Set<string>();
-    agency.properties.forEach((p) => {
+    publicProperties.forEach((p) => {
       if (filters.city && filters.city !== 'Todas' && p.city !== filters.city) return;
       if (p.neighborhood) set.add(p.neighborhood);
     });
     return ['Todos', ...Array.from(set).sort((a, b) => a.localeCompare(b, 'es'))];
-  }, [agency.properties, filters.city]);
+  }, [publicProperties, filters.city]);
 
   const filteredProperties = useMemo(
-    () => filterAgencyProperties(agency.properties, filters),
-    [agency.properties, filters]
+    () => filterAgencyProperties(publicProperties, filters),
+    [publicProperties, filters]
   );
 
   const mapProperties = useMemo(
-    () => filterAgencyProperties(agency.properties, { operation: mapOperation }),
-    [agency.properties, mapOperation]
+    () => filterAgencyProperties(publicProperties, { operation: mapOperation }),
+    [publicProperties, mapOperation]
   );
 
   const activeFilterCount = useMemo(() => {
@@ -453,6 +467,7 @@ export function AgencyMicrositeView({
     subject: string;
     message: string;
     source?: AgencyContactInquiry['source'];
+    prependProperty?: AgencyProperty;
   }): Promise<{ ok: boolean; mailtoUrl?: string; deliveryMode?: string; error?: string }> => {
     let serverDelivered = false;
     let deliveryMode: string = 'inbox_only';
@@ -505,6 +520,9 @@ export function AgencyMicrositeView({
 
     onUpdateAgency({
       ...agency,
+      properties: payload.prependProperty
+        ? [payload.prependProperty, ...agency.properties]
+        : agency.properties,
       inquiries: [newInquiry, ...agency.inquiries],
     });
 
@@ -621,10 +639,14 @@ export function AgencyMicrositeView({
     'contacto',
     'blog',
     'valoracion',
+    'alta-inmueble',
     'hipoteca',
     'resenas',
     'herencias',
     'canal-de-denuncias',
+    'opiniones',
+    'canal-de-reclamaciones',
+    'ayuda',
   ];
   const resolvedPage = builtInPages.includes(activePage as BuiltInPageSlug)
     ? activePage
@@ -642,12 +664,12 @@ export function AgencyMicrositeView({
   );
 
   const saleProps = useMemo(
-    () => agency.properties.filter((p) => p.operation === 'Venta'),
-    [agency.properties]
+    () => publicProperties.filter((p) => p.operation === 'Venta'),
+    [publicProperties]
   );
   const rentProps = useMemo(
-    () => agency.properties.filter((p) => p.operation === 'Alquiler'),
-    [agency.properties]
+    () => publicProperties.filter((p) => p.operation === 'Alquiler'),
+    [publicProperties]
   );
 
   const cleanPhone = normalizeAgencyPhoneForTel(agency.phone);
@@ -705,6 +727,14 @@ export function AgencyMicrositeView({
         active: resolvedPage === p.slug,
       })),
     {
+      label: 'Alta de inmueble (Propietarios)',
+      onClick: () => {
+        setMoreMenuOpen(false);
+        navigateTo('alta-inmueble');
+      },
+      active: resolvedPage === 'alta-inmueble',
+    },
+    {
       label: 'Calculadora hipoteca',
       onClick: () => {
         setMoreMenuOpen(false);
@@ -729,12 +759,36 @@ export function AgencyMicrositeView({
       active: resolvedPage === 'resenas',
     },
     {
+      label: 'Opiniones',
+      onClick: () => {
+        setMoreMenuOpen(false);
+        navigateTo('opiniones');
+      },
+      active: resolvedPage === 'opiniones',
+    },
+    {
+      label: 'Canal de reclamaciones',
+      onClick: () => {
+        setMoreMenuOpen(false);
+        navigateTo('canal-de-reclamaciones');
+      },
+      active: resolvedPage === 'canal-de-reclamaciones',
+    },
+    {
       label: 'Canal de denuncias',
       onClick: () => {
         setMoreMenuOpen(false);
         navigateTo('canal-de-denuncias');
       },
       active: resolvedPage === 'canal-de-denuncias',
+    },
+    {
+      label: 'Ayuda (Ver Recorridos)',
+      onClick: () => {
+        setMoreMenuOpen(false);
+        navigateTo('ayuda');
+      },
+      active: resolvedPage === 'ayuda',
     },
   ];
   const isMoreActive = moreMenuItems.some((item) => item.active);
@@ -1135,6 +1189,55 @@ export function AgencyMicrositeView({
                 whistleblowerReports: [report, ...(agency.whistleblowerReports || [])],
               });
             }}
+          />
+        )}
+
+        {resolvedPage === 'opiniones' && (
+          <AgencyMicrositeOpinionsSection agency={agency} />
+        )}
+
+        {resolvedPage === 'canal-de-reclamaciones' && (
+          <AgencyMicrositeClaimsSection
+            agency={agency}
+            onNotifyAgency={async (payload) => {
+              await submitAgencyInquiry({
+                ...payload,
+                source: 'contact_form',
+              });
+            }}
+          />
+        )}
+
+        {resolvedPage === 'alta-inmueble' && (
+          <AgencyMicrositeOwnerIntakeSection
+            agency={agency}
+            onSubmitProperty={async ({
+              property,
+              summaryMessage,
+              ownerName,
+              ownerPhone,
+              ownerEmail,
+            }) => {
+              await submitAgencyInquiry({
+                name: ownerName,
+                phone: ownerPhone,
+                email: ownerEmail,
+                subject: `Alta de inmueble ${property.reference} · ${property.operation}`,
+                message: summaryMessage,
+                source: 'owner_intake',
+                propertyRef: property.reference,
+                prependProperty: property,
+              });
+            }}
+          />
+        )}
+
+        {resolvedPage === 'ayuda' && (
+          <AgencyMicrositeHelpSection
+            agency={agency}
+            tours={micrositePublicTours}
+            onStartTour={(tour) => setActiveTour(tour)}
+            onNavigateSection={(slug) => navigateTo(slug)}
           />
         )}
 
@@ -2373,6 +2476,11 @@ export function AgencyMicrositeView({
                 </button>
               </li>
               <li>
+                <button type="button" onClick={() => navigateTo('alta-inmueble')} className="hover:text-white">
+                  Alta de inmueble (Propietarios)
+                </button>
+              </li>
+              <li>
                 <button type="button" onClick={() => navigateTo('valoracion')} className="hover:text-white">
                   Valoración gratuita
                 </button>
@@ -2391,6 +2499,16 @@ export function AgencyMicrositeView({
                 <button type="button" onClick={() => navigateTo('resenas')} className="inline-flex items-center gap-1 hover:text-white">
                   <Star className="h-3 w-3" style={{ color: agency.colors.accent }} />
                   Reseñas
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => navigateTo('opiniones')} className="hover:text-white">
+                  Opiniones
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => navigateTo('ayuda')} className="hover:text-white">
+                  Ayuda (Ver Recorridos)
                 </button>
               </li>
               <li>
@@ -2422,20 +2540,19 @@ export function AgencyMicrositeView({
             </p>
             <button
               type="button"
-              onClick={() => navigateTo('canal-de-denuncias')}
+              onClick={() => navigateTo('canal-de-reclamaciones')}
               className="mt-4 block text-left text-xs font-bold hover:underline"
               style={{ color: agency.colors.accent }}
             >
-              Canal de denuncias
+              Canal de reclamaciones
             </button>
             <button
               type="button"
-              onClick={onBackToRastreaPisos}
-              className="mt-2.5 inline-flex items-center gap-1 text-xs font-bold hover:underline"
+              onClick={() => navigateTo('canal-de-denuncias')}
+              className="mt-2 block text-left text-xs font-bold hover:underline"
               style={{ color: agency.colors.accent }}
             >
-              <span>Publicada en RastreaPisos</span>
-              <ExternalLink className="h-3 w-3" />
+              Canal de denuncias
             </button>
           </div>
         </div>
@@ -2446,7 +2563,7 @@ export function AgencyMicrositeView({
         <AgencyPropertyDetailPage
           agency={agency}
           property={selectedProperty}
-          similarProperties={agency.properties.filter((p) => p.id !== selectedProperty.id)}
+          similarProperties={publicProperties.filter((p) => p.id !== selectedProperty.id)}
           onClose={() => setSelectedProperty(null)}
           onSelectProperty={(p) => setSelectedProperty(p)}
           onOpenMortgage={() => {

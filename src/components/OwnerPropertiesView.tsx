@@ -37,6 +37,10 @@ import {
 } from '../lib/unifiedProperties';
 import { compressScreenshotFile } from '../lib/verifications';
 import { extractImagesFromZipFile } from '../lib/listingPhotos';
+import {
+  type ExtractedPhotoRegion,
+  cropPhotoRegionsFromDataUrl,
+} from '../lib/screenshotPhotoCrop';
 import { MyAdsDashboardSection, type MyAdDraftItem } from './MyAdsDashboardSection';
 import { SectionHelpButton } from './SectionHelpButton';
 
@@ -337,7 +341,7 @@ export function OwnerPropertiesView({
       });
       const json = (await res.json()) as {
         ok?: boolean;
-        data?: ExtractedPropertyScreenshotData;
+        data?: ExtractedPropertyScreenshotData & { photoRegions?: ExtractedPhotoRegion[] };
         error?: string;
       };
       if (!res.ok || !json.ok || !json.data) {
@@ -350,9 +354,35 @@ export function OwnerPropertiesView({
       const { next, filledFields } = applyExtractedScreenshotToDraft(draft, json.data);
       setDraft(next);
       setAnalysisAgencyWarning(json.data.isParticular === false);
+
+      let croppedCount = 0;
+      if (Array.isArray(json.data.photoRegions) && json.data.photoRegions.length > 0) {
+        try {
+          const cropped = await cropPhotoRegionsFromDataUrl(
+            screenshotDataUrl,
+            json.data.photoRegions,
+            { maxWidth: 960, quality: 0.8, maxCount: 12 }
+          );
+          if (cropped.length > 0) {
+            croppedCount = cropped.length;
+            setPendingPhotos((prev) => [...prev, ...cropped].slice(0, 30));
+            setPhotosNotice(
+              `${cropped.length} foto${cropped.length === 1 ? '' : 's'} separada${cropped.length === 1 ? '' : 's'} recortada${cropped.length === 1 ? '' : 's'} desde la captura.`
+            );
+          }
+        } catch {
+          // Keep text extraction even if canvas crop fails
+        }
+      }
+
       const summaryParts: string[] = [];
       if (filledFields.length > 0) {
         summaryParts.push(`Campos rellenados: ${filledFields.join(', ')}.`);
+      }
+      if (croppedCount > 0) {
+        summaryParts.push(
+          `${croppedCount} foto${croppedCount === 1 ? '' : 's'} separada${croppedCount === 1 ? '' : 's'} añadida${croppedCount === 1 ? '' : 's'} automáticamente a la ficha.`
+        );
       }
       if (json.data.summary) {
         summaryParts.push(json.data.summary);

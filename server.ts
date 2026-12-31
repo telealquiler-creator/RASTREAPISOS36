@@ -1498,11 +1498,11 @@ async function startServer() {
           {
             type: 'text',
             text:
-              'Analiza esta captura completa de una web inmobiliaria en España y extrae todos los datos visibles para dar de alta la propiedad. No inventes datos que no se vean. Si un dato numérico o booleano no aparece claro, déjalo vacío o null.',
+              'Analiza esta captura completa de una web inmobiliaria en España y extrae todos los datos visibles para dar de alta la propiedad. Además, localiza cada fotografía REAL del inmueble visible en la captura (salón, cocina, dormitorio, baño, terraza, fachada, vistas o plano) y devuelve su rectángulo en photoRegions usando box_2d: [ymin, xmin, ymax, xmax] en escala 0..1000. Ignora iconos, logos, mapas, avatares, botones, banners y anuncios de otras webs. No inventes datos que no se vean.',
           },
         ],
         system_instruction:
-          'Eres un extractor estructurado de anuncios inmobiliarios en España. Devuelve solo JSON válido según el esquema. operation debe ser "Alquiler" o "Venta". type debe ser "Piso", "Habitación", "Estudio" o "Ático". price, areaSqm, rooms y bathrooms deben ser solo dígitos.',
+          'Eres un extractor estructurado de anuncios inmobiliarios en España. Devuelve solo JSON válido según el esquema. operation debe ser "Alquiler" o "Venta". type debe ser "Piso", "Ático", "Chalet", "Estudio", "Habitación" o "Local". price, areaSqm, rooms y bathrooms deben ser solo dígitos. condition puede ser "Obra nueva", "Reformado", "Buen estado" o "A reformar". energyRating es una letra A..G. photoRegions contiene las cajas [ymin, xmin, ymax, xmax] normalizadas 0..1000 de cada foto real visible del inmueble (máximo 12).',
         generation_config: { thinking_level: 'low' },
         store: false,
         response_format: {
@@ -1511,6 +1511,7 @@ async function startServer() {
           schema: {
             type: 'object',
             properties: {
+              title: { type: 'string' },
               operation: { type: 'string' },
               type: { type: 'string' },
               price: { type: 'string' },
@@ -1519,18 +1520,36 @@ async function startServer() {
               neighborhood: { type: 'string' },
               street: { type: 'string' },
               streetNumber: { type: 'string' },
+              floor: { type: 'string' },
               areaSqm: { type: 'string' },
               rooms: { type: 'string' },
               bathrooms: { type: 'string' },
+              condition: { type: 'string' },
+              energyRating: { type: 'string' },
               hasElevator: { type: 'boolean' },
               isFurnished: { type: 'boolean' },
               hasTerrace: { type: 'boolean' },
               hasAirConditioning: { type: 'boolean' },
               advertiserName: { type: 'string' },
               phoneFull: { type: 'string' },
+              ownerEmail: { type: 'string' },
               description: { type: 'string' },
               isParticular: { type: 'boolean' },
               summary: { type: 'string' },
+              photoRegions: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: {
+                    label: { type: 'string' },
+                    box_2d: {
+                      type: 'array',
+                      items: { type: 'number' },
+                    },
+                  },
+                  required: ['box_2d'],
+                },
+              },
             },
             required: ['summary'],
           },
@@ -1543,11 +1562,27 @@ async function startServer() {
         typeof parsed[key] === 'string' ? (parsed[key] as string).trim().slice(0, max) : '';
       const boolOpt = (key: string): boolean | null =>
         typeof parsed[key] === 'boolean' ? (parsed[key] as boolean) : null;
+      const rawRegions = Array.isArray(parsed.photoRegions) ? parsed.photoRegions : [];
+      const photoRegions = rawRegions
+        .slice(0, 16)
+        .map((item) => {
+          if (!item || typeof item !== 'object') return null;
+          const obj = item as { box_2d?: unknown; label?: unknown };
+          if (!Array.isArray(obj.box_2d) || obj.box_2d.length !== 4) return null;
+          const nums = obj.box_2d.map((n) => Number(n));
+          if (nums.some((n) => !Number.isFinite(n))) return null;
+          return {
+            box_2d: [nums[0], nums[1], nums[2], nums[3]] as [number, number, number, number],
+            label: typeof obj.label === 'string' ? obj.label.trim().slice(0, 40) : '',
+          };
+        })
+        .filter((r): r is { box_2d: [number, number, number, number]; label: string } => r !== null);
 
       res.setHeader('Cache-Control', 'no-store');
       res.json({
         ok: true,
         data: {
+          title: str('title', 120),
           operation: str('operation', 20),
           type: str('type', 20),
           price: str('price', 20),
@@ -1556,18 +1591,23 @@ async function startServer() {
           neighborhood: str('neighborhood', 80),
           street: str('street', 120),
           streetNumber: str('streetNumber', 20),
+          floor: str('floor', 40),
           areaSqm: str('areaSqm', 12),
           rooms: str('rooms', 6),
           bathrooms: str('bathrooms', 6),
+          condition: str('condition', 30),
+          energyRating: str('energyRating', 4),
           hasElevator: boolOpt('hasElevator'),
           isFurnished: boolOpt('isFurnished'),
           hasTerrace: boolOpt('hasTerrace'),
           hasAirConditioning: boolOpt('hasAirConditioning'),
           advertiserName: str('advertiserName', 80),
           phoneFull: str('phoneFull', 40),
+          ownerEmail: str('ownerEmail', 120),
           description: str('description', 1600),
           isParticular: boolOpt('isParticular'),
           summary: str('summary', 320),
+          photoRegions,
         },
       });
     } catch {

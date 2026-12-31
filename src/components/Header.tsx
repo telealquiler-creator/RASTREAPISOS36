@@ -73,6 +73,7 @@ interface HeaderProps {
     value: string;
     onChange: (role: UserRole, plan: UserPlan) => void;
   } | null;
+  onPreviewFiltersOnboarding?: () => void;
 }
 
 const BUSCAR_BANNER_PHRASES = [
@@ -245,6 +246,7 @@ export function Header({
   onToggleFreemiumPreview,
   userInfo,
   adminRoleSwitch = null,
+  onPreviewFiltersOnboarding,
 }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [guestMenuOpen, setGuestMenuOpen] = useState(false);
@@ -1576,6 +1578,17 @@ export function Header({
                         ▼
                       </span>
                     </button>
+                    {onPreviewFiltersOnboarding && (
+                      <button
+                        type="button"
+                        data-testid="header-preview-filters-onboarding-btn"
+                        onClick={onPreviewFiltersOnboarding}
+                        title="Abrir vista previa de la pantalla inicial de guardar filtros"
+                        className="inline-flex h-7 items-center gap-1 whitespace-nowrap rounded-md border border-[#fde68a]/60 bg-[#f59e0b]/20 px-2.5 text-[11px] font-extrabold text-[#fef3c7] transition-colors hover:bg-[#f59e0b]/35 hover:text-white"
+                      >
+                        <span>Ver filtros iniciales</span>
+                      </button>
+                    )}
                     {roleSwitchOpen && (
                       <div
                         role="listbox"

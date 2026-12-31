@@ -6547,6 +6547,7 @@ export default function App() {
               }
             : null
         }
+        onPreviewFiltersOnboarding={() => setPremiumOnboardingOpen(true)}
       />
 
       {activeMicrosite ? (

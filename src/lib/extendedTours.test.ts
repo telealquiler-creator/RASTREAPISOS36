@@ -18,10 +18,26 @@ test('map draw zone tour covers full drawing workflow', () => {
     .map((s) => `${s.title} ${s.summary} ${s.howTo} ${s.bullets.join(' ')}`)
     .join(' ');
   assert.match(fullText, /Dibujar zona/i);
-  assert.match(fullText, /Deshacer punto/i);
-  assert.match(fullText, /Cerrar zona y filtrar/i);
+  assert.match(fullText, /Deshacer/i);
+  assert.match(fullText, /Aplicar y ver/i);
+  assert.match(fullText, /Ver resultados/i);
   assert.match(fullText, /Quitar zona/i);
   assert.match(fullText, /Filtrar por mapa/i);
+});
+
+test('platform tours include updated buscar-filtros and herramientas guides', () => {
+  const filtrosTour = findExtendedTourById('buscar-filtros');
+  assert.ok(filtrosTour);
+  assert.equal(filtrosTour.visibility, 'public');
+  const filtrosText = filtrosTour.steps
+    .map((s) => `${s.title} ${s.summary} ${s.howTo} ${s.bullets.join(' ')}`)
+    .join(' ');
+  assert.match(filtrosText, /Anuncios con foto SI o NO/i);
+  assert.match(filtrosText, /Ver qué hay cerca/i);
+
+  const herramientasTour = findExtendedTourById('herramientas');
+  assert.ok(herramientasTour);
+  assert.equal(herramientasTour.visibility, 'public');
 });
 
 test('non-premium, guest, and freemium users NEVER see internal microsite-panel tour', () => {
@@ -58,7 +74,7 @@ test('agency and admin users DO see internal microsite-panel tour', () => {
   );
 });
 
-test('all 14 public agency microsite sections have dedicated public tours and no internal leaks', () => {
+test('all 18 public agency microsite sections have dedicated public tours and no internal leaks', () => {
   const expectedSlugs = [
     'inicio',
     'inmuebles',
@@ -70,10 +86,14 @@ test('all 14 public agency microsite sections have dedicated public tours and no
     'blog',
     'nosotros',
     'valoracion',
+    'alta-inmueble',
     'hipoteca',
     'resenas',
     'herencias',
     'canal-de-denuncias',
+    'opiniones',
+    'canal-de-reclamaciones',
+    'ayuda',
   ];
   const publicMicrositeTours = getVisibleAgencyMicrositeTours();
   assert.equal(publicMicrositeTours.length, AGENCY_MICROSITE_TOURS.length);

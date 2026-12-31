@@ -5,10 +5,12 @@ import {
   ArrowBigUp,
   Bath,
   BedDouble,
+  Check,
   Eye,
   Heart,
   HelpCircle,
   Layers,
+  ListFilter,
   MapPin,
   Maximize2,
   Minus,
@@ -17,6 +19,7 @@ import {
   RotateCcw,
   Target,
   Trash2,
+  Undo2,
   X,
 } from 'lucide-react';
 import { PropertyListing } from '../types';
@@ -92,6 +95,8 @@ export function ListingsMapView({
   const layerGroupRef = useRef<L.LayerGroup | null>(null);
   const circleLayerRef = useRef<L.LayerGroup | null>(null);
   const polygonLayerRef = useRef<L.LayerGroup | null>(null);
+  const polygonResultsRef = useRef<HTMLDivElement | null>(null);
+  const closeAndApplyPolygonRef = useRef<() => void>(() => {});
   const lastFitSignatureRef = useRef<string>('');
   const circlePanelOpenRef = useRef<boolean>(false);
   const pickCenterModeRef = useRef<boolean>(false);
@@ -149,10 +154,11 @@ export function ListingsMapView({
   );
 
   const hasClosedPolygon = polygonClosed && drawnPolygon.length >= 3;
-  const polygonFilteredPoints = useMemo(
-    () => (hasClosedPolygon ? filterPointsWithinPolygon(resolvedPoints, drawnPolygon) : resolvedPoints),
-    [resolvedPoints, drawnPolygon, hasClosedPolygon]
+  const draftPolygonPoints = useMemo(
+    () => (drawnPolygon.length >= 3 ? filterPointsWithinPolygon(resolvedPoints, drawnPolygon) : []),
+    [resolvedPoints, drawnPolygon]
   );
+  const polygonFilteredPoints = hasClosedPolygon ? draftPolygonPoints : resolvedPoints;
 
   const activePoints = hasClosedPolygon
     ? polygonFilteredPoints
@@ -378,6 +384,32 @@ export function ListingsMapView({
     }
   }, [circleFilter, circlePanelOpen]);
 
+  const handleCloseAndApplyPolygon = () => {
+    if (drawnPolygon.length < 3) return;
+    setPolygonClosed(true);
+    setDrawMode(false);
+    setSelectedListingId(null);
+    setSelectedClusterNote(null);
+    const polyBounds = computeBounds(drawnPolygon);
+    if (polyBounds) {
+      flyToBoundsSafe(polyBounds, 16);
+    }
+  };
+
+  useEffect(() => {
+    closeAndApplyPolygonRef.current = handleCloseAndApplyPolygon;
+  });
+
+  const handleClearPolygon = () => {
+    setDrawnPolygon([]);
+    setPolygonClosed(false);
+    setDrawMode(false);
+  };
+
+  const handleScrollToPolygonResults = () => {
+    polygonResultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   // Render drawn polygon zone outline and vertices
   useEffect(() => {
     const polyGroup = polygonLayerRef.current;
@@ -394,7 +426,17 @@ export function ListingsMapView({
         fillOpacity: 0.16,
         interactive: false,
       }).addTo(polyGroup);
-    } else if (drawnPolygon.length >= 2) {
+    } else if (drawnPolygon.length >= 3) {
+      // Live preview shading so users see the exact area before pressing Apply
+      L.polygon(latLngs, {
+        color: '#0b7a4b',
+        weight: 2.5,
+        dashArray: '6 5',
+        fillColor: '#0b7a4b',
+        fillOpacity: 0.1,
+        interactive: false,
+      }).addTo(polyGroup);
+    } else if (drawnPolygon.length === 2) {
       L.polyline(latLngs, {
         color: '#0b7a4b',
         weight: 2.5,
@@ -403,15 +445,27 @@ export function ListingsMapView({
       }).addTo(polyGroup);
     }
 
+    const canCloseByClickingFirst = !polygonClosed && drawnPolygon.length >= 3;
     drawnPolygon.forEach((pt, idx) => {
+      const isClosableStart = idx === 0 && canCloseByClickingFirst;
       const dot = L.circleMarker([pt.lat, pt.lng], {
-        radius: idx === 0 ? 7 : 5,
+        radius: isClosableStart ? 9 : idx === 0 ? 7 : 5,
         color: '#ffffff',
-        weight: 2,
-        fillColor: '#0b7a4b',
+        weight: isClosableStart ? 3 : 2,
+        fillColor: isClosableStart ? '#16a34a' : '#0b7a4b',
         fillOpacity: 1,
-        interactive: false,
+        interactive: isClosableStart,
       });
+      if (isClosableStart) {
+        dot.bindTooltip('Pulsa aquí para cerrar y aplicar la zona', {
+          direction: 'top',
+          offset: [0, -8],
+        });
+        dot.on('click', (ev) => {
+          L.DomEvent.stopPropagation(ev);
+          closeAndApplyPolygonRef.current();
+        });
+      }
       dot.addTo(polyGroup);
     });
   }, [drawnPolygon, polygonClosed]);
@@ -831,13 +885,21 @@ export function ListingsMapView({
               {!polygonClosed && drawnPolygon.length >= 3 && (
                 <button
                   type="button"
-                  onClick={() => {
-                    setPolygonClosed(true);
-                    setDrawMode(false);
-                  }}
-                  className="h-7 rounded-lg bg-[#0b7a4b] px-3 text-[11px] font-extrabold text-white hover:bg-[#09623d]"
+                  onClick={handleCloseAndApplyPolygon}
+                  className="inline-flex h-7 items-center gap-1 rounded-lg bg-[#0b7a4b] px-3 text-[11px] font-extrabold text-white hover:bg-[#09623d]"
                 >
-                  Cerrar zona y filtrar
+                  <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Aplicar y ver ({draftPolygonPoints.length})</span>
+                </button>
+              )}
+              {hasClosedPolygon && (
+                <button
+                  type="button"
+                  onClick={handleScrollToPolygonResults}
+                  className="inline-flex h-7 items-center gap-1 rounded-lg bg-[#0b7a4b] px-3 text-[11px] font-extrabold text-white hover:bg-[#09623d]"
+                >
+                  <ListFilter className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Ver resultados ({polygonFilteredPoints.length})</span>
                 </button>
               )}
               {!polygonClosed && drawnPolygon.length > 0 && (
@@ -851,11 +913,7 @@ export function ListingsMapView({
               )}
               <button
                 type="button"
-                onClick={() => {
-                  setDrawnPolygon([]);
-                  setPolygonClosed(false);
-                  setDrawMode(false);
-                }}
+                onClick={handleClearPolygon}
                 className="h-7 rounded-lg border border-[#fca5a5] bg-white px-2.5 text-[11px] font-bold text-[#b91c1c]"
               >
                 Quitar zona
@@ -1243,6 +1301,110 @@ export function ListingsMapView({
             </button>
           </div>
         )}
+
+        {/* Always-visible floating polygon action bar inside the map canvas */}
+        {(drawMode || drawnPolygon.length > 0) && !selectedListing && (
+          <div
+            data-testid="map-floating-zone-bar"
+            className="absolute bottom-7 left-1/2 z-[460] flex w-max max-w-[calc(100%-24px)] -translate-x-1/2 flex-wrap items-center justify-center gap-2 rounded-2xl border border-[#86efac] bg-white/95 px-3.5 py-2.5 shadow-[0_10px_30px_rgba(6,20,61,0.18)] backdrop-blur-xs sm:flex-nowrap"
+          >
+            {hasClosedPolygon ? (
+              <>
+                <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#065f46] whitespace-nowrap tabular-nums">
+                  <span className="h-2 w-2 rounded-full bg-[#0b7a4b]" />
+                  <span>
+                    {polygonFilteredPoints.length} de {listings.length} en esta zona
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  data-testid="map-floating-view-results-btn"
+                  onClick={handleScrollToPolygonResults}
+                  className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl bg-[#0b7a4b] px-4 text-xs font-extrabold text-white shadow-sm transition-colors hover:bg-[#09623d]"
+                >
+                  <ListFilter className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Ver resultados ({polygonFilteredPoints.length})</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPolygonClosed(false);
+                    setDrawMode(true);
+                  }}
+                  className="inline-flex h-9 shrink-0 items-center gap-1 rounded-xl border border-[#cbd5e1] bg-white px-3 text-xs font-bold text-[#0f2342] transition-colors hover:bg-slate-50"
+                >
+                  <PenTool className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Editar</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleClearPolygon}
+                  className="inline-flex h-9 shrink-0 items-center gap-1 rounded-xl border border-[#fca5a5] bg-white px-3 text-xs font-bold text-[#b91c1c] transition-colors hover:bg-[#fef2f2]"
+                >
+                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Quitar</span>
+                </button>
+              </>
+            ) : drawnPolygon.length >= 3 ? (
+              <>
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#065f46] whitespace-nowrap tabular-nums">
+                  <span>{drawnPolygon.length} puntos</span>
+                  <span className="text-[#64748b]">·</span>
+                  <span>{draftPolygonPoints.length} dentro</span>
+                </span>
+                <button
+                  type="button"
+                  data-testid="map-floating-apply-zone-btn"
+                  onClick={handleCloseAndApplyPolygon}
+                  className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl bg-[#0b7a4b] px-4 text-xs font-extrabold text-white shadow-sm transition-colors hover:bg-[#09623d]"
+                >
+                  <Check className="h-4 w-4" aria-hidden="true" />
+                  <span>Aplicar y ver {draftPolygonPoints.length}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDrawnPolygon((prev) => prev.slice(0, -1))}
+                  className="inline-flex h-9 shrink-0 items-center gap-1 rounded-xl border border-[#cbd5e1] bg-white px-3 text-xs font-bold text-[#0f2342] transition-colors hover:bg-slate-50"
+                >
+                  <Undo2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Deshacer</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleClearPolygon}
+                  className="inline-flex h-9 shrink-0 items-center gap-1 rounded-xl border border-[#fca5a5] bg-white px-3 text-xs font-bold text-[#b91c1c] transition-colors hover:bg-[#fef2f2]"
+                >
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Quitar</span>
+                </button>
+              </>
+            ) : (
+              <>
+                <span className="text-xs font-bold text-[#0f2342] whitespace-nowrap tabular-nums">
+                  Pulsa en el mapa para dibujar ({drawnPolygon.length}/3 puntos mínimo)
+                </span>
+                {drawnPolygon.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setDrawnPolygon((prev) => prev.slice(0, -1))}
+                    className="inline-flex h-8 shrink-0 items-center gap-1 rounded-xl border border-[#cbd5e1] bg-white px-2.5 text-xs font-bold text-[#0f2342] hover:bg-slate-50"
+                  >
+                    <Undo2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Deshacer</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={handleClearPolygon}
+                  className="inline-flex h-8 shrink-0 items-center gap-1 rounded-xl border border-[#fca5a5] bg-white px-2.5 text-xs font-bold text-[#b91c1c] hover:bg-[#fef2f2]"
+                >
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Cancelar</span>
+                </button>
+              </>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Compact legend bar */}
@@ -1334,8 +1496,9 @@ export function ListingsMapView({
       {/* Filtered area results inside drawn polygon */}
       {hasClosedPolygon && !circleFilter && (
         <div
+          ref={polygonResultsRef}
           data-testid="map-polygon-results-list"
-          className="border-t border-[#dce3ec] bg-[#f8fafc] p-3.5 sm:p-4"
+          className="scroll-mt-24 border-t border-[#dce3ec] bg-[#f8fafc] p-3.5 sm:p-4"
         >
           <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
             <p className="text-xs font-extrabold text-[#06143d] tabular-nums">
@@ -1343,11 +1506,7 @@ export function ListingsMapView({
             </p>
             <button
               type="button"
-              onClick={() => {
-                setDrawnPolygon([]);
-                setPolygonClosed(false);
-                setDrawMode(false);
-              }}
+              onClick={handleClearPolygon}
               className="text-[11px] font-bold text-[#b91c1c] hover:underline"
             >
               Mostrar todos ({listings.length})
@@ -1358,33 +1517,45 @@ export function ListingsMapView({
               No hay anuncios dentro del polígono trazado. Prueba a ampliar el área o redibujar la zona.
             </p>
           ) : (
-            <div className="grid max-h-[280px] grid-cols-1 gap-2 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-3">
-              {polygonFilteredPoints.slice(0, 24).map((entry) => {
+            <div className="grid max-h-[340px] grid-cols-1 gap-2 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-3">
+              {polygonFilteredPoints.slice(0, 60).map((entry) => {
                 const l = entry.listing;
                 const sale = isSaleListing(l);
                 return (
-                  <button
+                  <div
                     key={l.id}
-                    type="button"
-                    onClick={() => {
-                      setSelectedListingId(l.id);
-                      mapRef.current?.flyTo([entry.lat, entry.lng], 17, { duration: 0.35 });
-                    }}
-                    className="flex items-start justify-between gap-2 rounded-lg border border-[#dce3ec] bg-white p-2.5 text-left transition-colors hover:border-[#0b7a4b]"
+                    className="flex flex-col justify-between gap-2 rounded-lg border border-[#dce3ec] bg-white p-2.5 transition-colors hover:border-[#0b7a4b]"
                   >
-                    <div className="min-w-0">
-                      <p className="truncate text-xs font-extrabold text-[#06143d]">
-                        {l.neighborhood || l.city}
-                      </p>
-                      <p className="truncate text-[11px] text-[#5c6f84]">
-                        {l.type} · {l.city}
-                      </p>
-                    </div>
-                    <span className="shrink-0 font-display text-xs font-extrabold text-[#0f2342] tabular-nums">
-                      {formatPinPrice(l.price)}
-                      {sale ? '' : '/m'}
-                    </span>
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedListingId(l.id);
+                        mapRef.current?.flyTo([entry.lat, entry.lng], 17, { duration: 0.35 });
+                      }}
+                      className="flex items-start justify-between gap-2 text-left"
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate text-xs font-extrabold text-[#06143d]">
+                          {l.neighborhood || l.city}
+                        </p>
+                        <p className="truncate text-[11px] text-[#5c6f84]">
+                          {l.type} · {l.city}
+                        </p>
+                      </div>
+                      <span className="shrink-0 font-display text-xs font-extrabold text-[#0f2342] tabular-nums">
+                        {formatPinPrice(l.price)}
+                        {sale ? '' : '/m'}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onOpenFullListing(l)}
+                      className="inline-flex h-7 w-full items-center justify-center gap-1 rounded-md border border-[#cbd5e1] bg-[#f8fafc] text-[11px] font-bold text-[#334155] transition-colors hover:border-[#0b7a4b] hover:bg-[#ecfdf5] hover:text-[#065f46]"
+                    >
+                      <Eye className="h-3 w-3" aria-hidden="true" />
+                      <span>Ver ficha</span>
+                    </button>
+                  </div>
                 );
               })}
             </div>

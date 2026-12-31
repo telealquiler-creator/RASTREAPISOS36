@@ -65,38 +65,38 @@ export const PLATFORM_EXTENDED_TOURS: readonly ExtendedTourDefinition[] = [
       },
       {
         id: 'draw-2',
-        badge: 'Paso 2 de 5 · Marcar vértices',
+        badge: 'Paso 2 de 5 · Marcar vértices y vista previa',
         title: 'Haz clic en 3 o más puntos rodeando tu zona',
         summary:
-          'Cada clic coloca un punto en el mapa y va uniendo las líneas automáticamente. Verás el contador «(1 punto)», «(2 puntos)», «(3 puntos)»…',
+          'Cada clic coloca un punto verde en el mapa y va uniendo las líneas automáticamente. A partir de 3 puntos verás un sombreado verde provisional y el recuento en directo de cuántos anuncios caen dentro.',
         howTo:
           'Imagina que dibujas un contorno alrededor de tus calles favoritas: esquina norte, este, sur y oeste.',
         bullets: [
-          'Necesitas al menos 3 puntos para poder cerrar el polígono.',
-          'Si un punto cae donde no querías, usa «Deshacer punto» para borrar solo el último sin empezar de cero.',
+          'Necesitas al menos 3 puntos para poder aplicar la zona.',
+          'Si un punto cae donde no querías, pulsa «Deshacer» (o «Deshacer punto») para borrar solo el último sin empezar de cero.',
         ],
       },
       {
         id: 'draw-3',
-        badge: 'Paso 3 de 5 · Cerrar y filtrar',
-        title: 'Pulsa «Cerrar zona y filtrar»',
+        badge: 'Paso 3 de 5 · Aplicar y ver resultados',
+        title: 'Pulsa el botón verde «Aplicar y ver X» dentro del mapa',
         summary:
-          'En cuanto tengas 3 o más puntos, aparece el botón verde «Cerrar zona y filtrar» dentro de la franja verde.',
+          'Aunque hayas bajado con el scroll y no veas la barra superior, siempre tienes visible la barra flotante en la parte inferior del mapa con el botón «Aplicar y ver X».',
         howTo:
-          'Púlsalo para cerrar el área dibujada y dejar solo los anuncios que están dentro de ese polígono.',
+          'También puedes cerrar el área haciendo clic directamente sobre el primer punto verde del contorno.',
         bullets: [
-          'La franja te confirmará cuántos anuncios coinciden: por ejemplo, «Zona dibujada activa: 42 de 3453 anuncios».',
-          'Si luego cambias a «Ver lista», el filtro por zona se mantiene activo en el listado.',
+          'El mapa se acerca automáticamente a tu polígono y muestra solo los anuncios de esa área.',
+          'Luego pulsa «Ver resultados (X)» para bajar al listado filtrado y abrir «Ver ficha» en cualquier inmueble.',
         ],
       },
       {
         id: 'draw-4',
-        badge: 'Paso 4 de 5 · Ajustar o borrar',
-        title: 'Cómo modificar o quitar la zona dibujada',
+        badge: 'Paso 4 de 5 · Editar o quitar',
+        title: 'Cómo ajustar o quitar la zona dibujada',
         summary:
-          'Puedes eliminar el polígono en cualquier momento con el botón rojo «Quitar zona».',
+          'Con la zona ya aplicada verás los botones «Ver resultados», «Editar» y «Quitar» en la barra flotante del mapa (y «Quitar zona» arriba).',
         howTo:
-          'Si quieres dibujar otra área diferente, pulsa «Quitar zona» y vuelve a pulsar «Dibujar zona».',
+          'Pulsa «Editar» para añadir o deshacer puntos, o «Quitar» / «Quitar zona» para volver a ver todos los anuncios.',
         bullets: [
           '«Centrar» recoloca el mapa en la zona principal sin perder tus filtros.',
           '«Ver todo» aleja el mapa para comprobar anuncios en otras localidades.',
@@ -163,6 +163,91 @@ export const PLATFORM_EXTENDED_TOURS: readonly ExtendedTourDefinition[] = [
           'Usa el botón «Publicar ahora gratis» para abrir el alta con lista de anclas a la izquierda.',
         bullets: [
           'Los titulares superiores rotan automáticamente y puedes cambiarlos pulsando los puntos indicadores.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'buscar-filtros',
+    category: 'platform',
+    visibility: 'public',
+    label: 'Filtros, tarjetas y botones de cada anuncio',
+    shortLabel: 'Filtros y tarjetas',
+    description:
+      'Búsqueda sin tildes por provincia/zona, filtro Recientes (30 días), «Anuncios con foto SI o NO» y los nuevos botones de cada vivienda.',
+    appView: 'buscar',
+    steps: [
+      {
+        id: 'bf-1',
+        badge: 'Paso 1 de 3 · Filtros rápidos',
+        title: 'Encuentra provincias sin preocuparte por tildes o mayúsculas',
+        summary:
+          'Al escribir «vale» o «Vale» en el buscador de Provincia o Zona aparecen automáticamente «Valencia» y «València».',
+        howTo:
+          'En la ventana inicial de filtros puedes elegir «Recientes (últimos 30 días)» o «Todos», y usar el filtro «Anuncios con foto SI o NO».',
+        bullets: [
+          'El filtro «Anuncios con foto SI o NO» mantiene el mismo nombre en toda la web.',
+          'La ventana previa al empezar oculta opciones que no aplican antes de buscar (como favoritos o referencia directa).',
+        ],
+      },
+      {
+        id: 'bf-2',
+        badge: 'Paso 2 de 3 · Botones de cada anuncio',
+        title: 'Consulta la zona y qué hay cerca en un clic',
+        summary:
+          'En Lista 1, Lista 2 y Lista 3 verás primero los dos botones suaves en azul claro: «¿Cómo es la zona?» y «Ver qué hay cerca».',
+        howTo:
+          'Pulsa «Ver qué hay cerca» para abrir directamente el mapa interactivo con servicios alrededor de la vivienda.',
+        bullets: [
+          'Debajo quedan «Ver nuestra ficha» (con tono suave para no distraer), «Ver anuncio original» y «Agendar visita».',
+        ],
+      },
+      {
+        id: 'bf-3',
+        badge: 'Paso 3 de 3 · Anuncios de agencias',
+        title: 'Publicidad intercalada con diseños variados',
+        summary:
+          'Cada cierto número de anuncios (configurable en el panel Admin) aparecen banners de agencias con creatividades distintas.',
+        howTo:
+          'Al alternar colores y titulares se evita el «efecto invisible» aunque solo haya una agencia destacada.',
+        bullets: [
+          'Desde el panel Admin puedes activar/desactivar estos bloques y elegir cada cuántos anuncios se muestran.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'herramientas',
+    category: 'platform',
+    visibility: 'public',
+    label: 'Herramientas y atajos personales',
+    shortLabel: 'Herramientas',
+    description:
+      'Tu chuleta visual de accesos rápidos organizada por grupos dorados con buscador, iconos y modo edición.',
+    appView: 'herramientas',
+    steps: [
+      {
+        id: 'herr-1',
+        badge: 'Paso 1 de 2 · Buscar y abrir atajos',
+        title: 'Localiza cualquier acceso y salta directo al ancla',
+        summary:
+          'Escribe en el buscador superior de Herramientas para encontrar cualquier grupo o botón; la página se desplaza automáticamente hasta el resultado.',
+        howTo:
+          'Pulsa cualquier tarjeta para abrir la web correspondiente en una nueva pestaña.',
+        bullets: [
+          'El botón «¿Qué hace?» explica en lenguaje sencillo para qué sirve esta sección.',
+        ],
+      },
+      {
+        id: 'herr-2',
+        badge: 'Paso 2 de 2 · Personalizar y ordenar',
+        title: 'Añade grupos, iconos o mueve botones en modo edición',
+        summary:
+          'Pulsa «Editar» para crear nuevos grupos, añadir atajos con su icono o imagen, reordenarlos arrastrando o con flechas y guardar cambios.',
+        howTo:
+          'Cuando termines, pulsa «Finalizar y guardar» para conservar tu organización.',
+        bullets: [
+          'Todos tus cambios quedan guardados automáticamente en tu navegador.',
         ],
       },
     ],
@@ -431,10 +516,22 @@ export const PLATFORM_EXTENDED_TOURS: readonly ExtendedTourDefinition[] = [
       },
       {
         id: 'mp-3',
-        badge: 'Paso 3 de 3 · Plantilla reutilizable',
+        badge: 'Paso 3 de 4 · CRM inmobiliario y cruces',
+        title: 'Gestiona propietarios, compradores, expedientes y documentos',
+        summary:
+          'En la pestaña «CRM inmobiliario» guardas teléfonos y correos privados de propietarios y copropietarios, das de alta compradores e inquilinos, ves cruces bidireccionales con su motivo exacto, abres expedientes vinculados a cada inmueble y adjuntas documentación de la agencia.',
+        howTo:
+          'Las altas que llegan desde «Alta de inmueble (Propietarios)» entran en modo borrador privado hasta que pulsas «Publicar».',
+        bullets: [
+          'En cada cruce puedes ver el porcentaje de compatibilidad y crear un expediente en un solo clic.',
+        ],
+      },
+      {
+        id: 'mp-4',
+        badge: 'Paso 4 de 4 · Plantilla reutilizable',
         title: 'Asigna o duplica la estructura para otras agencias',
         summary:
-          'Toda la estructura de 14 secciones (incluyendo hipoteca, herencias, reseñas y canal de denuncias) funciona como plantilla reutilizable.',
+          'Toda la estructura de 18 secciones (incluyendo Alta de inmueble, Ayuda con recorridos, Opiniones, Canal de reclamaciones, hipoteca, herencias, reseñas y canal de denuncias) funciona como plantilla reutilizable.',
         howTo:
           'Configura el slug público de cada agencia y revisa que todos sus datos de contacto estén correctos.',
         bullets: [
@@ -457,15 +554,15 @@ export const AGENCY_MICROSITE_TOURS: readonly ExtendedTourDefinition[] = [
     steps: [
       {
         id: 'ms-inicio-1',
-        badge: 'Paso 1 de 3 · Cabecera y traductor',
-        title: 'Dos menús siempre accesibles y traductor',
+        badge: 'Paso 1 de 3 · Cabecera, contacto y traductor',
+        title: 'Navega por la agencia y vuelve al portal cuando quieras',
         summary:
-          'En la parte superior ves el menú de RastreaPisos para volver cuando quieras; justo debajo, el menú propio de la agencia con su logo, secciones y traductor de idiomas.',
+          'En la barra superior puedes volver a RastreaPisos en cualquier momento pulsando el logo, «Inicio» o «Buscar». Debajo tienes el menú propio de la agencia con su logo, secciones, WhatsApp, teléfono y traductor.',
         howTo:
-          'Pulsa el selector de bandera en cualquiera de las dos barras para traducir toda la web.',
+          'Pulsa el selector de bandera para traducir toda la web o los iconos circulares para escribir por WhatsApp o llamar.',
         bullets: [
-          'El menú superior de RastreaPisos permite volver al portal general en cualquier momento.',
-          'Desde el menú de la derecha tienes acceso directo a Valoración, WhatsApp y llamada.',
+          'No hace falta ningún botón extra de «Volver»: el logo, Inicio y Buscar te devuelven al portal al instante.',
+          'En la opción «Más» tienes Alta de inmueble (Propietarios), Calculadora hipoteca, Herencias, Reseñas, Opiniones, Canal de reclamaciones, Canal de denuncias y Ayuda (Ver Recorridos).',
         ],
       },
       {
@@ -482,12 +579,12 @@ export const AGENCY_MICROSITE_TOURS: readonly ExtendedTourDefinition[] = [
       },
       {
         id: 'ms-inicio-3',
-        badge: 'Paso 3 de 3 · Recorrido por secciones',
-        title: 'Explora herramientas adicionales',
+        badge: 'Paso 3 de 3 · Ayuda y recorridos guiados',
+        title: 'Aprende a usar cada apartado en «Más → Ayuda (Ver Recorridos)»',
         summary:
-          'En la franja inferior del menú tienes accesos directos a Calculadora de hipoteca, Herencias y Reseñas.',
+          'Cada sección de la web de la agencia tiene su propio recorrido paso a paso accesible desde el botón «Recorrido» o desde la página «Ayuda (Ver Recorridos)».',
         howTo:
-          'Usa el botón «Ver recorrido» en cada sección si quieres una guía rápida de lo que ofrece.',
+          'Abre «Más → Ayuda (Ver Recorridos)» para ver el índice completo de guías de la agencia.',
         bullets: [
           'Este recorrido público solo muestra la web de la agencia, nunca ajustes internos.',
         ],
@@ -868,6 +965,142 @@ export const AGENCY_MICROSITE_TOURS: readonly ExtendedTourDefinition[] = [
         bullets: [
           'Incluye resumen legal sobre confidencialidad, ausencia de represalias y plazos.',
         ],
+      },
+    ],
+  },
+  {
+    id: 'microsite-opiniones',
+    category: 'agency_microsite',
+    visibility: 'public',
+    label: 'Opiniones y sugerencias',
+    shortLabel: 'Opiniones',
+    description: 'Espacio abierto para compartir tu experiencia, sugerencias de mejora y leer opiniones por categoría.',
+    micrositePageSlug: 'opiniones',
+    steps: [
+      {
+        id: 'ms-op-1',
+        badge: 'Paso 1 de 2 · Publicar tu opinión',
+        title: 'Comparte cómo ha sido tu experiencia o qué mejorarías',
+        summary:
+          'Elige un tema (Atención recibida, Proceso de visita, Web y herramientas, Sugerencia…), puntúa con estrellas y escribe tu comentario.',
+        howTo:
+          'Pulsa «Publicar opinión» para que aparezca al instante en el tablón de opiniones.',
+        bullets: ['El nombre es opcional y puedes publicar en pocos segundos.'],
+      },
+      {
+        id: 'ms-op-2',
+        badge: 'Paso 2 de 2 · Filtrar por tema',
+        title: 'Consulta lo que opinan otros clientes',
+        summary:
+          'Usa las pestañas superiores («Todas», «Atención recibida», «Web y herramientas», «Sugerencia»...) para filtrar las aportaciones.',
+        howTo:
+          'Las opiniones quedan guardadas en este navegador para que puedas revisarlas cuando vuelvas.',
+        bullets: ['Complementa las reseñas con puntuación en estrellas y enlace directo a Google.'],
+      },
+    ],
+  },
+  {
+    id: 'microsite-canal-de-reclamaciones',
+    category: 'agency_microsite',
+    visibility: 'public',
+    label: 'Canal de reclamaciones',
+    shortLabel: 'Reclamaciones',
+    description: 'Registra una reclamación comercial o de servicio con código de seguimiento y consulta su estado.',
+    micrositePageSlug: 'canal-de-reclamaciones',
+    steps: [
+      {
+        id: 'ms-rec-1',
+        badge: 'Paso 1 de 2 · Presentar reclamación',
+        title: 'Describe tu incidencia y recibe un código único',
+        summary:
+          'Selecciona el motivo, añade opcionalmente la referencia del inmueble, tus datos de contacto y explica qué ha ocurrido.',
+        howTo:
+          'Al pulsar «Registrar reclamación» se genera automáticamente un código con formato REC-XXXX-XXXX.',
+        bullets: ['También puedes indicar qué solución o respuesta esperas recibir.'],
+      },
+      {
+        id: 'ms-rec-2',
+        badge: 'Paso 2 de 2 · Consultar mi código',
+        title: 'Revisa el estado de tu reclamación en cualquier momento',
+        summary:
+          'Cambia a la pestaña «Consultar mi código» e introduce el identificador REC guardado.',
+        howTo:
+          'Verás la categoría, el resumen registrado y el estado actual de tramitación.',
+        bullets: ['Para denuncias confidenciales o anónimas de cumplimiento normativo usa el «Canal de denuncias».'],
+      },
+    ],
+  },
+  {
+    id: 'microsite-ayuda',
+    category: 'agency_microsite',
+    visibility: 'public',
+    label: 'Ayuda (Ver Recorridos)',
+    shortLabel: 'Ayuda',
+    description: 'Índice completo con los recorridos paso a paso de cada sección de la web de la agencia.',
+    micrositePageSlug: 'ayuda',
+    steps: [
+      {
+        id: 'ms-ayuda-1',
+        badge: 'Paso 1 de 2 · Buscar cualquier guía',
+        title: 'Encuentra al instante la sección que necesites',
+        summary:
+          'Usa el buscador superior para filtrar entre todos los recorridos disponibles: inmuebles, valoración, hipoteca, reseñas, opiniones o reclamaciones.',
+        howTo:
+          'Cada tarjeta indica el número de pasos y un resumen de lo que aprenderás.',
+        bullets: ['Puedes buscar sin preocuparte por tildes ni mayúsculas.'],
+      },
+      {
+        id: 'ms-ayuda-2',
+        badge: 'Paso 2 de 2 · Iniciar o ir directo',
+        title: 'Pulsa «Ver recorrido» o salta a la sección con «Ir»',
+        summary:
+          'El botón dorado abre la guía interactiva paso a paso; el botón «Ir» te lleva directamente a esa página dentro de la web de la agencia.',
+        howTo:
+          'Desde la propia ventana del recorrido también puedes cambiar de sección con el selector superior.',
+        bullets: ['Accesible siempre desde «Más → Ayuda (Ver Recorridos)».'],
+      },
+    ],
+  },
+  {
+    id: 'microsite-alta-inmueble',
+    category: 'agency_microsite',
+    visibility: 'public',
+    label: 'Alta de inmueble (Propietarios)',
+    shortLabel: 'Alta inmueble',
+    description: 'Formulario privado para que propietarios y copropietarios envíen su vivienda a la agencia.',
+    micrositePageSlug: 'alta-inmueble',
+    steps: [
+      {
+        id: 'ms-alta-1',
+        badge: 'Paso 1 de 3 · Datos de la vivienda',
+        title: 'Completa la ficha básica de tu inmueble',
+        summary:
+          'Indica si deseas vender o alquilar, tipo de vivienda, precio orientativo, barrio, superficie, habitaciones, baños, estado y extras.',
+        howTo:
+          'Cuantos más datos indiques, antes podrá la agencia preparar una valoración y cruzar tu vivienda con compradores reales.',
+        bullets: ['Puedes añadir también la referencia catastral de forma opcional.'],
+      },
+      {
+        id: 'ms-alta-2',
+        badge: 'Paso 2 de 3 · Propietario y copropietario privados',
+        title: 'Tus datos de contacto nunca se publican en la web',
+        summary:
+          'El teléfono, el correo electrónico y el DNI/NIE del propietario y, si existe, del copropietario (con su porcentaje de propiedad) quedan guardados únicamente en el CRM privado de la agencia.',
+        howTo:
+          'Despliega el bloque «Añadir copropietario» solo si la propiedad tiene más de un titular.',
+        bullets: [
+          'La ficha entra como borrador privado y la agencia la revisará contigo antes de publicarla.',
+        ],
+      },
+      {
+        id: 'ms-alta-3',
+        badge: 'Paso 3 de 3 · Confirmación y referencia',
+        title: 'Recibe al instante tu referencia interna',
+        summary:
+          'Al enviar el formulario verás en pantalla el código de seguimiento asignado y el resumen de privacidad.',
+        howTo:
+          'La agencia podrá abrir tu expediente vinculado y adjuntar la nota simple o el certificado energético desde su panel.',
+        bullets: ['Transparencia total en cada paso del proceso.'],
       },
     ],
   },

@@ -62,6 +62,18 @@ export interface AgencyProperty {
   deposit?: string;
   availableFrom?: string;
   petsAllowed?: boolean;
+  published?: boolean;
+  /** Private agent-only owner contact fields (never exposed on the public microsite). */
+  ownerName?: string;
+  ownerPhone?: string;
+  ownerEmail?: string;
+  ownerIdDoc?: string;
+  coOwnerName?: string;
+  coOwnerPhone?: string;
+  coOwnerEmail?: string;
+  coOwnerSharePct?: string;
+  cadastralRef?: string;
+  ownerNotes?: string;
   createdAt: string;
 }
 
@@ -157,7 +169,14 @@ export interface AgencyContactInquiry {
   email: string;
   subject: string;
   message: string;
-  source: 'contact_form' | 'chat_offline' | 'property_detail' | 'review_feedback' | 'valuation' | 'inheritance';
+  source:
+    | 'contact_form'
+    | 'chat_offline'
+    | 'property_detail'
+    | 'review_feedback'
+    | 'valuation'
+    | 'inheritance'
+    | 'owner_intake';
   propertyRef?: string;
   createdAt: string;
   read: boolean;
@@ -186,6 +205,67 @@ export interface AgencyReview {
   authorName: string;
   comment: string;
   createdAt: string;
+}
+
+export type AgencyDocumentCategory =
+  | 'Nota simple'
+  | 'Certificado energético (CEE)'
+  | 'Cédula habitabilidad'
+  | 'Encargo de venta/alquiler'
+  | 'Contrato de arras'
+  | 'Contrato de alquiler'
+  | 'DNI / Escritura'
+  | 'Plano / Fotos'
+  | 'Recibo IBI / Comunidad'
+  | 'Otro';
+
+export interface AgencyDocument {
+  id: string;
+  title: string;
+  category: AgencyDocumentCategory;
+  fileName: string;
+  mimeType: string;
+  sizeBytes: number;
+  dataUrl?: string;
+  externalUrl?: string;
+  linkedPropertyId?: string;
+  linkedDossierId?: string;
+  notes?: string;
+  createdAt: string;
+}
+
+export type AgencyDossierStage =
+  | 'Captación'
+  | 'Documentación'
+  | 'En visitas'
+  | 'Oferta / Arras'
+  | 'Notaría / Firma'
+  | 'Cerrado';
+
+export interface AgencyDossierChecklistItem {
+  id: string;
+  label: string;
+  done: boolean;
+}
+
+export interface AgencyDossierNote {
+  id: string;
+  text: string;
+  createdAt: string;
+}
+
+export interface AgencyDossier {
+  id: string;
+  code: string;
+  title: string;
+  operation: AgencyOperation;
+  propertyId: string;
+  buyerDemandId?: string;
+  stage: AgencyDossierStage;
+  checklist: AgencyDossierChecklistItem[];
+  notes: AgencyDossierNote[];
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface AgencyMicrositeConfig {
@@ -237,6 +317,8 @@ export interface AgencyMicrositeConfig {
   customPages: AgencyCustomPage[];
   chatSessions: AgencyChatSession[];
   inquiries: AgencyContactInquiry[];
+  documents?: AgencyDocument[];
+  dossiers?: AgencyDossier[];
   updatedAt: string;
 }
 
